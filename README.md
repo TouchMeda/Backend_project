@@ -12,9 +12,10 @@ Work in progress.
 - [x] User registration, login, and logout
 - [x] Server pages: list, detail, create, edit, delete
 - [x] Access control (Django groups and permissions)
-- [ ] Incident pages
-- [ ] Comments on the incident page
-- [ ] Filtering and search in lists
+- [x] Incident pages
+- [x] Comments on the incident page
+- [x] Filtering
+- [ ] Search in lists
 
 ## Features
 
