@@ -19,7 +19,9 @@
 
   <ul>
     {% for incident in server.incidents.all %}
-      <li>{{ incident }}</li>
+      <li>
+      	<a href="{% url 'incident_detail' incident.pk %}">{{ incident }}</a>
+      </li>
     {% empty %}
       <li>There are no incidents.</li>
     {% endfor %}

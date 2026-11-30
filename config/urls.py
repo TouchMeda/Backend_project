@@ -23,4 +23,5 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('servers/', include('inventory.urls')),
     path('', RedirectView.as_view(pattern_name='server_list')),
+    path('incidents/', include('incidents.urls')),
 ]

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Incidents{% endblock %}
+{% block content %}
+  <h1>Incidents</h1>
+
+  <form method="get">
+  
+    <select name="status">
+    
+      <option value="">All statuses</option>
+      
+      {% for value, label in statuses %}
+      
+        <option value="{{ value }}" {% if value == current_status %}selected{% endif %}>
+        	{{ label }}
+        </option>
+        
+      {% endfor %}
+      
+    </select>
+    
+    
+    <select name="severity">
+    
+      <option value="">Any level of importance</option>
+      
+      {% for value, label in severities %}
+
+        <option value="{{ value }}" {% if value == current_severity %}selected{% endif %}>{{ label }}</option>
+
+      {% endfor %}
+
+    </select>
+
+    <button type="submit">Filter</button>
+
+    <a href="{% url 'incident_list' %}">Reset</a>
+
+  </form>
+
+
+
+
+  {% if perms.incidents.add_incident %}
+
+    <p><a href="{% url 'incident_add' %}">+ A new incident</a></p>
+
+  {% endif %}
+
+  <table>
+
+    <tr>
+
+      <th>Heading</th><th>Server</th><th>Importance</th><th>Status</th>
+      <th>Executor</th><th>Created</th><th></th>
+
+    </tr>
+    
+    {% for incident in incident_list %}
+    
+    
+      <tr class="sev-{{ incident.severity }}">
+        <td>
+        	<a href="{% url 'incident_detail' incident.pk %}">{{ incident.title }}
+        	</a>
+        </td>
+        <td>
+        	<a href="{% url 'server_detail' incident.server.pk %}">{{ incident.server.hostname }}
+        	</a>
+        </td>
+        <td>{{ incident.get_severity_display }}</td>
+        <td>{{ incident.get_status_display }}</td>
+        <td>{{ incident.assignee.username|default:"—" }}</td>
+        <td>{{ incident.created_at|date:"d.m.Y H:i" }}</td>
+        <td>
+        
+          {% if perms.incidents.change_incident %}<a href="{% url 'incident_edit' incident.pk %}">Change</a>{% endif %}
+          
+          {% if perms.incidents.delete_incident %}<a href="{% url 'incident_delete' incident.pk %}">Delete</a>{% endif %}
+          
+        </td>
+        
+      </tr>
+    {% empty %}
+      <tr><td colspan="7">No incidents found.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

@@ -1,12 +1,14 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
-
 from inventory.models import Server
+from django.urls import reverse
+from django.utils import timezone
 
 
 
 class Incident(models.Model):
+
 	class Severity(models.TextChoices):
 		LOW = "low"
 		MDIUM = "medium"
@@ -57,9 +59,23 @@ class Incident(models.Model):
 			)
 		]
 	
+	
 	def __str__(self):
 		return f"[{self.get_severity_display()}] {self.title}"
 		
+	
+	def get_absolute_url(self):
+		return reverse("incident_detail", kwargs={"pk": self.pk})
+		
+		
+	def clean(self):
+		if self.status == self.Status.RESOLVED:
+            if self.resolved_at is None:
+                self.resolved_at = timezone.now()
+        else:
+            self.resolved_at = None
+            
+            
 		
 class IncidentComment(models.Model):
 	incident = models.ForeignKey(

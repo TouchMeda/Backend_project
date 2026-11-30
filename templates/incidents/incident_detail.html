@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ incident.title }}{% endblock %}
+{% block content %}
+  <h1>{{ incident.title }}</h1>
+
+  <ul>
+    <li>Server: <a href="{% url 'server_detail' incident.server.pk %}">{{ incident.server.hostname }}</a></li>
+    <li>Severity: {{ incident.get_severity_display }}</li>
+    <li>Status: {{ incident.get_status_display }}</li>
+    <li>Assignee: {{ incident.assignee.username|default:"unassigned" }}</li>
+    <li>Created: {{ incident.created_at|date:"d.m.Y H:i" }}</li>
+    {% if incident.resolved_at %}
+      <li>Resolved: {{ incident.resolved_at|date:"d.m.Y H:i" }}</li>
+    {% endif %}
+  </ul>
+
+  {% if incident.description %}
+    <h2>Description</h2>
+    {{ incident.description|linebreaks }}
+  {% endif %}
+
+  <p>
+  
+    {% if perms.incidents.change_incident %}<a href="{% url 'incident_edit' incident.pk %}">Edit</a>{% endif %}
+    
+    {% if perms.incidents.delete_incident %}<a href="{% url 'incident_delete' incident.pk %}">Delete</a>{% endif %}
+    
+  </p>
+
+  <h2>Comments</h2>
+  {% for comment in incident.comments.all %}
+    <div>
+      <b>{{ comment.author.username }}</b>
+      <small>{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+      {{ comment.text|linebreaks }}
+    </div>
+  {% empty %}
+    <p>No comments yet.</p>
+  {% endfor %}
+
+  <form method="post" action="{% url 'comment_add' incident.pk %}">
+    {% csrf_token %}
+    <textarea name="text" rows="3" cols="60" required></textarea><br>
+    <button type="submit">Submit comment</button>
+  </form>
+
+  <p><a href="{% url 'incident_list' %}">← Back to list</a></p>
+{% endblock %}
